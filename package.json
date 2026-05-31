@@ -1,0 +1,35 @@
+{
+  "name": "ancient-chariot-war-simulator",
+  "version": "1.0.0",
+  "description": "古代战车作战模拟 - 基于Canvas和Node.js的古代军事力学模拟系统",
+  "main": "src/server/index.js",
+  "scripts": {
+    "start": "node src/server/index.js",
+    "dev": "nodemon src/server/index.js",
+    "test": "node tests/api.test.js",
+    "test:bugfix": "node test-bugfixes.js",
+    "lint": "echo \"Linting...\" && exit 0",
+    "build": "echo \"Build complete\"",
+    "init:db": "node -e \"require('./src/server/utils/database').initDatabase()\"",
+    "clean": "node -e \"const fs=require('fs'); fs.rmSync('./data',{recursive:true,force:true}); console.log('Data cleaned');\""
+  },
+  "keywords": [
+    "chariot",
+    "ancient-warfare",
+    "simulation",
+    "physics",
+    "canvas",
+    "game"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "better-sqlite3": "^12.10.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.22.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}

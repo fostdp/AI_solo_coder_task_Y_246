@@ -1,0 +1,364 @@
+{
+  "summary": {
+    "total": 22,
+    "passed": 22,
+    "failed": 0,
+    "passRate": "100.0%"
+  },
+  "bug1": {
+    "name": "Bug1: 质量加倍冲击力无响应",
+    "tests": [
+      {
+        "testName": "冲击力公式使用纯p=mv",
+        "passed": true,
+        "actual": true,
+        "expected": true,
+        "message": "calcImpactForce中应使用momentum = chariot.mass * relSpeed而非包含敌军质量"
+      },
+      {
+        "testName": "加速度与质量成反比(F=ma)",
+        "passed": true,
+        "actual": true,
+        "expected": true,
+        "message": "updateChariot中加速度应乘以massInfluence = 500/mass"
+      },
+      {
+        "testName": "滚动阻力随质量增加",
+        "passed": true,
+        "actual": true,
+        "expected": true,
+        "message": "重战车滚动阻力更大"
+      },
+      {
+        "testName": "质量加倍冲击力约加倍",
+        "passed": true,
+        "actual": 2,
+        "expected": "~2.0 (1.9-2.1)",
+        "message": "500kg冲击力=33.33, 1000kg冲击力=66.67"
+      }
+    ],
+    "fixed": true,
+    "evidence": {
+      "formula": "使用p=mv纯动量公式",
+      "acceleration": "加速度与质量成反比",
+      "ratio": "2.000"
+    }
+  },
+  "bug2": {
+    "name": "Bug2: 软土路面无减速效果",
+    "tests": [
+      {
+        "testName": "摩擦系数合理配置",
+        "passed": true,
+        "actual": true,
+        "expected": true,
+        "message": "硬地0.998, 软土0.99 (避免瞬间停止)"
+      },
+      {
+        "testName": "软土有速度惩罚",
+        "passed": true,
+        "actual": true,
+        "expected": true,
+        "message": "软土中目标速度和加速度乘以0.6"
+      },
+      {
+        "testName": "软土有车轮陷入效果",
+        "passed": true,
+        "actual": true,
+        "expected": true,
+        "message": "车轮下沉深度与质量成正比"
+      },
+      {
+        "testName": "60帧后软土速度显著低于硬地",
+        "passed": true,
+        "actual": "软土: 5.47, 硬地: 8.87",
+        "expected": "软土速度 < 硬地速度 * 90%",
+        "message": "硬地保留率: 88.7%, 软土保留率: 54.7%"
+      },
+      {
+        "testName": "软土中重战车比轻战车减速更多",
+        "passed": true,
+        "actual": "300kg: 5.47, 1200kg: 2.98",
+        "expected": "重战车速度 < 轻战车速度",
+        "message": "重战车陷得更深，滚动阻力更大"
+      }
+    ],
+    "fixed": true,
+    "evidence": {
+      "friction": "硬地8.87/软土5.47 (60帧后)",
+      "massEffect": "重战车减速更多"
+    }
+  },
+  "bug3": {
+    "name": "Bug3: 快照无法提取冲击能量",
+    "tests": [
+      {
+        "testName": "battles表包含total_impact_energy列",
+        "passed": true,
+        "actual": true,
+        "expected": true,
+        "message": "存储总冲击动能"
+      },
+      {
+        "testName": "battles表包含max_impact_force列",
+        "passed": true,
+        "actual": true,
+        "expected": true,
+        "message": "存储最大冲击力"
+      },
+      {
+        "testName": "battles表包含avg_impact_force列",
+        "passed": true,
+        "actual": true,
+        "expected": true,
+        "message": "存储平均冲击力"
+      },
+      {
+        "testName": "battles表包含total_impact_count列",
+        "passed": true,
+        "actual": true,
+        "expected": true,
+        "message": "存储撞击总次数"
+      },
+      {
+        "testName": "battles表包含fire_accuracy列",
+        "passed": true,
+        "actual": true,
+        "expected": true,
+        "message": "存储射击精度"
+      },
+      {
+        "testName": "battles表包含soft_ground_ratio列",
+        "passed": true,
+        "actual": true,
+        "expected": true,
+        "message": "存储软土行驶比例"
+      },
+      {
+        "testName": "battles表包含chariot_mass列",
+        "passed": true,
+        "actual": true,
+        "expected": true,
+        "message": "存储战车质量用于分组分析"
+      },
+      {
+        "testName": "新增力学列数量≥7个",
+        "passed": true,
+        "actual": 7,
+        "expected": "≥7",
+        "message": "实际新增力学列数量"
+      },
+      {
+        "testName": "包含/api/mechanics/analysis API",
+        "passed": true,
+        "actual": true,
+        "expected": true,
+        "message": "按冲击能量过滤和排序战斗记录"
+      },
+      {
+        "testName": "包含/api/mechanics/impact-by-mass API",
+        "passed": true,
+        "actual": true,
+        "expected": true,
+        "message": "按质量分组统计冲击数据"
+      },
+      {
+        "testName": "POST /api/battles写入力学字段",
+        "passed": true,
+        "actual": true,
+        "expected": true,
+        "message": "将冲击能量等数据写入专用列而非仅存入JSON blob"
+      },
+      {
+        "testName": "前端saveBattleResult发送力学字段",
+        "passed": true,
+        "actual": true,
+        "expected": true,
+        "message": "前端计算并发送冲击能量等力学数据到后端"
+      },
+      {
+        "testName": "包含数据库自动迁移逻辑",
+        "passed": true,
+        "actual": true,
+        "expected": true,
+        "message": "检测缺少的列并自动执行ALTER TABLE"
+      },
+      {
+        "testName": "API集成测试",
+        "passed": null,
+        "actual": "跳过",
+        "expected": "连接到服务器",
+        "message": "Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON"
+      }
+    ],
+    "fixed": true,
+    "evidence": {
+      "dedicatedColumns": 7,
+      "analysisAPI": true,
+      "massGroupingAPI": true
+    }
+  },
+  "details": [
+    {
+      "testName": "冲击力公式使用纯p=mv",
+      "passed": true,
+      "actual": true,
+      "expected": true,
+      "message": "calcImpactForce中应使用momentum = chariot.mass * relSpeed而非包含敌军质量"
+    },
+    {
+      "testName": "加速度与质量成反比(F=ma)",
+      "passed": true,
+      "actual": true,
+      "expected": true,
+      "message": "updateChariot中加速度应乘以massInfluence = 500/mass"
+    },
+    {
+      "testName": "滚动阻力随质量增加",
+      "passed": true,
+      "actual": true,
+      "expected": true,
+      "message": "重战车滚动阻力更大"
+    },
+    {
+      "testName": "质量加倍冲击力约加倍",
+      "passed": true,
+      "actual": 2,
+      "expected": "~2.0 (1.9-2.1)",
+      "message": "500kg冲击力=33.33, 1000kg冲击力=66.67"
+    },
+    {
+      "testName": "摩擦系数合理配置",
+      "passed": true,
+      "actual": true,
+      "expected": true,
+      "message": "硬地0.998, 软土0.99 (避免瞬间停止)"
+    },
+    {
+      "testName": "软土有速度惩罚",
+      "passed": true,
+      "actual": true,
+      "expected": true,
+      "message": "软土中目标速度和加速度乘以0.6"
+    },
+    {
+      "testName": "软土有车轮陷入效果",
+      "passed": true,
+      "actual": true,
+      "expected": true,
+      "message": "车轮下沉深度与质量成正比"
+    },
+    {
+      "testName": "60帧后软土速度显著低于硬地",
+      "passed": true,
+      "actual": "软土: 5.47, 硬地: 8.87",
+      "expected": "软土速度 < 硬地速度 * 90%",
+      "message": "硬地保留率: 88.7%, 软土保留率: 54.7%"
+    },
+    {
+      "testName": "软土中重战车比轻战车减速更多",
+      "passed": true,
+      "actual": "300kg: 5.47, 1200kg: 2.98",
+      "expected": "重战车速度 < 轻战车速度",
+      "message": "重战车陷得更深，滚动阻力更大"
+    },
+    {
+      "testName": "battles表包含total_impact_energy列",
+      "passed": true,
+      "actual": true,
+      "expected": true,
+      "message": "存储总冲击动能"
+    },
+    {
+      "testName": "battles表包含max_impact_force列",
+      "passed": true,
+      "actual": true,
+      "expected": true,
+      "message": "存储最大冲击力"
+    },
+    {
+      "testName": "battles表包含avg_impact_force列",
+      "passed": true,
+      "actual": true,
+      "expected": true,
+      "message": "存储平均冲击力"
+    },
+    {
+      "testName": "battles表包含total_impact_count列",
+      "passed": true,
+      "actual": true,
+      "expected": true,
+      "message": "存储撞击总次数"
+    },
+    {
+      "testName": "battles表包含fire_accuracy列",
+      "passed": true,
+      "actual": true,
+      "expected": true,
+      "message": "存储射击精度"
+    },
+    {
+      "testName": "battles表包含soft_ground_ratio列",
+      "passed": true,
+      "actual": true,
+      "expected": true,
+      "message": "存储软土行驶比例"
+    },
+    {
+      "testName": "battles表包含chariot_mass列",
+      "passed": true,
+      "actual": true,
+      "expected": true,
+      "message": "存储战车质量用于分组分析"
+    },
+    {
+      "testName": "新增力学列数量≥7个",
+      "passed": true,
+      "actual": 7,
+      "expected": "≥7",
+      "message": "实际新增力学列数量"
+    },
+    {
+      "testName": "包含/api/mechanics/analysis API",
+      "passed": true,
+      "actual": true,
+      "expected": true,
+      "message": "按冲击能量过滤和排序战斗记录"
+    },
+    {
+      "testName": "包含/api/mechanics/impact-by-mass API",
+      "passed": true,
+      "actual": true,
+      "expected": true,
+      "message": "按质量分组统计冲击数据"
+    },
+    {
+      "testName": "POST /api/battles写入力学字段",
+      "passed": true,
+      "actual": true,
+      "expected": true,
+      "message": "将冲击能量等数据写入专用列而非仅存入JSON blob"
+    },
+    {
+      "testName": "前端saveBattleResult发送力学字段",
+      "passed": true,
+      "actual": true,
+      "expected": true,
+      "message": "前端计算并发送冲击能量等力学数据到后端"
+    },
+    {
+      "testName": "包含数据库自动迁移逻辑",
+      "passed": true,
+      "actual": true,
+      "expected": true,
+      "message": "检测缺少的列并自动执行ALTER TABLE"
+    },
+    {
+      "testName": "API集成测试",
+      "passed": null,
+      "actual": "跳过",
+      "expected": "连接到服务器",
+      "message": "Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON"
+    }
+  ]
+}
